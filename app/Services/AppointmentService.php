@@ -88,6 +88,42 @@ class AppointmentService
         });
     }
 
+    public function complete(Appointment $appointment, ?string $note): Appointment
+    {
+        return DB::transaction(function () use ($appointment, $note): Appointment {
+            $lockedAppointment = Appointment::query()
+                ->whereKey($appointment->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $this->ensureActive($lockedAppointment);
+
+            $lockedAppointment->status = 'completed';
+            $lockedAppointment->cancellation_note = $note;
+            $lockedAppointment->save();
+
+            return $lockedAppointment;
+        });
+    }
+
+    public function markNoShow(Appointment $appointment, ?string $note): Appointment
+    {
+        return DB::transaction(function () use ($appointment, $note): Appointment {
+            $lockedAppointment = Appointment::query()
+                ->whereKey($appointment->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $this->ensureActive($lockedAppointment);
+
+            $lockedAppointment->status = 'no_show';
+            $lockedAppointment->cancellation_note = $note;
+            $lockedAppointment->save();
+
+            return $lockedAppointment;
+        });
+    }
+
     private function lockResources(int $clinicId, int $patientId, int $doctorId): void
     {
         $patient = Patient::query()
