@@ -56,6 +56,24 @@
                                     @can('cancel', $appointment)
                                         <a href="{{ route('appointments.cancel.confirm', $appointment) }}" style="color:#b91c1c;margin-left:.5rem;">Cancelar</a>
                                     @endcan
+                                    @can('complete', $appointment)
+                                        <form action="{{ route('appointments.complete.store', $appointment) }}" method="POST" style="display:inline;margin-left:.5rem;">
+                                            @csrf
+                                            @method('PUT')
+                                            <button type="submit" style="background:#15803d;color:#fff;border:0;border-radius:.375rem;padding:.25rem .5rem;font-size:.75rem;cursor:pointer;" title="Completar cita">
+                                                Completar
+                                            </button>
+                                        </form>
+                                    @endcan
+                                    @can('markNoShow', $appointment)
+                                        <form action="{{ route('appointments.no-show.store', $appointment) }}" method="POST" style="display:inline;margin-left:.5rem;">
+                                            @csrf
+                                            @method('PUT')
+                                            <button type="submit" style="background:#b45309;color:#fff;border:0;border-radius:.375rem;padding:.25rem .5rem;font-size:.75rem;cursor:pointer;" title="Marcar como no asistida">
+                                                No asistió
+                                            </button>
+                                        </form>
+                                    @endcan
                                 </td>
                             </tr>
                         @endforeach

@@ -28,4 +28,8 @@ Route::middleware('auth')->group(function (): void {
         ->name('appointments.cancel.confirm');
     Route::post('/appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])
         ->name('appointments.cancel.store');
+    Route::put('/appointments/{appointment}/complete', [AppointmentController::class, 'complete'])
+        ->name('appointments.complete.store');
+    Route::put('/appointments/{appointment}/no-show', [AppointmentController::class, 'markNoShow'])
+        ->name('appointments.no-show.store');
 });
