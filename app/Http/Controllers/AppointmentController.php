@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CancelAppointmentRequest;
+use App\Http\Requests\CompleteAppointmentRequest;
+use App\Http\Requests\MarkNoShowAppointmentRequest;
 use App\Http\Requests\RescheduleAppointmentRequest;
 use App\Http\Requests\StoreAppointmentRequest;
 use App\Models\Appointment;
@@ -142,5 +144,35 @@ class AppointmentController extends Controller
         return redirect()
             ->route('appointments.index')
             ->with('status', 'Cita cancelada correctamente.');
+    }
+
+    public function complete(
+        CompleteAppointmentRequest $request,
+        Appointment $appointment,
+        AppointmentService $service,
+    ): RedirectResponse {
+        $data = $request->validated();
+        $note = isset($data['cancellation_note']) ? (string) $data['cancellation_note'] : null;
+
+        $service->complete($appointment, $note);
+
+        return redirect()
+            ->route('appointments.index')
+            ->with('status', 'Cita completada correctamente.');
+    }
+
+    public function markNoShow(
+        MarkNoShowAppointmentRequest $request,
+        Appointment $appointment,
+        AppointmentService $service,
+    ): RedirectResponse {
+        $data = $request->validated();
+        $note = isset($data['cancellation_note']) ? (string) $data['cancellation_note'] : null;
+
+        $service->markNoShow($appointment, $note);
+
+        return redirect()
+            ->route('appointments.index')
+            ->with('status', 'Cita marcada como no asistida.');
     }
 }

@@ -15,8 +15,11 @@
 - [Spec: idioma español y errores accesibles en formularios](./sdd/specs/spanish-language-accessible-form-errors.md)
 - [Plan: idioma español y errores accesibles en formularios](./sdd/plans/spanish-language-accessible-form-errors.md)
 - [Análisis: idioma español y errores accesibles en formularios](./sdd/analysis/spanish-language-accessible-form-errors.md)
+- [Spec: marcar citas como completadas y no asistidas](./sdd/specs/appointment-completion.md)
 - [Plan: reprogramar y cancelar citas](./sdd/plans/appointment-lifecycle.md)
+- [Plan: marcar citas como completadas y no asistidas](./sdd/plans/appointment-completion.md)
 - [Análisis: reprogramar y cancelar citas](./sdd/analysis/appointment-lifecycle.md)
+- [Análisis: marcar citas como completadas y no asistidas](./sdd/analysis/appointment-completion.md)
 - [Spec: integración continua](./sdd/specs/ci.md)
 
 ## testing/

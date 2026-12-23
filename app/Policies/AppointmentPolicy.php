@@ -35,9 +35,29 @@ class AppointmentPolicy
         return $this->manageLifecycle($user, $appointment);
     }
 
+    public function complete(User $user, Appointment $appointment): bool
+    {
+        return $this->manageLifecycle($user, $appointment)
+            || $this->isAssignedDoctor($user, $appointment);
+    }
+
+    public function markNoShow(User $user, Appointment $appointment): bool
+    {
+        return $this->manageLifecycle($user, $appointment)
+            || $this->isAssignedDoctor($user, $appointment);
+    }
+
     private function manageLifecycle(User $user, Appointment $appointment): bool
     {
         return in_array($user->role, ['admin', 'receptionist'], true)
+            && $user->clinic_id === $appointment->clinic_id
+            && in_array($appointment->status, ['scheduled', 'confirmed'], true);
+    }
+
+    private function isAssignedDoctor(User $user, Appointment $appointment): bool
+    {
+        return $user->role === 'doctor'
+            && $user->id === $appointment->user_id
             && $user->clinic_id === $appointment->clinic_id
             && in_array($appointment->status, ['scheduled', 'confirmed'], true);
     }
