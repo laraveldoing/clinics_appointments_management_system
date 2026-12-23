@@ -82,6 +82,20 @@ class AppointmentCompletionTest extends TestCase
         ]);
     }
 
+    public function test_appointment_list_exposes_optional_note_fields_for_completion_actions(): void
+    {
+        [, $receptionist] = $this->appointmentContext();
+
+        $response = $this->actingAs($receptionist)->get('/appointments');
+
+        $response->assertOk()
+            ->assertSee('aria-label="Nota de completación (opcional)"', false)
+            ->assertSee('aria-label="Nota de no asistencia (opcional)"', false)
+            ->assertSee('maxlength="500"', false);
+
+        $this->assertSame(2, substr_count($response->getContent(), 'name="cancellation_note"'));
+    }
+
     public function test_doctor_can_complete_own_assigned_appointment(): void
     {
         [$clinic, , $doctor, $patient, $appointment] = $this->appointmentContext();

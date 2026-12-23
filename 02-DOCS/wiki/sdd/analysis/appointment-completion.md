@@ -15,7 +15,7 @@ status: pass
 
 ## Veredicto
 
-**GATE: DRAFT — pendiente de implementar y verificar.** La spec y el plan están alineados con la constitución y no se encontraron bloqueos.
+**GATE: PASS — implementación completada y verificada.** La spec y el plan están alineados con la constitución; las pruebas y validaciones registradas abajo pasaron.
 
 ## Coverage map
 
@@ -36,7 +36,7 @@ No se encontró trabajo planificado sin relación con la spec. Reusar `cancellat
 
 | # | Severity | Type | Artifact A | Artifact B | Finding | Resolution |
 | --- | --- | --- | --- | --- | --- | --- |
-| — | — | — | — | — | Ninguno identificado aún | Pendiente de revisión post-implementación |
+| — | — | — | — | — | Ninguno pendiente tras la revisión post-implementación | — |
 
 ### Por qué importa
 
@@ -57,9 +57,9 @@ No se encontró trabajo planificado sin relación con la spec. Reusar `cancellat
 
 ## Evidence after implementation
 
-- `php artisan test tests/Feature/AppointmentCompletionTest.php --compact` → 20 passed, 59 assertions.
-- `php artisan test --compact` → 89 passed, 1 skipped (PostgreSQL concurrency), 297 assertions.
-- `vendor/bin/pint --test` → passed, 67 files, zero style issues.
+- `php artisan test tests/Feature/AppointmentCompletionTest.php --compact` → 21 passed, 64 assertions.
+- `php artisan test --compact` → 90 passed, 1 skipped (PostgreSQL concurrency), 302 assertions.
+- `vendor/bin/pint --test` → passed, zero style issues.
 - `composer analyse` → passed, zero errors.
 - `composer validate --no-check-publish --no-interaction --strict` → valid.
 - `git diff --check` → passed.
