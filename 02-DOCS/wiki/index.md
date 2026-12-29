@@ -27,6 +27,10 @@
 - [Revisión: gestión de pacientes](./sdd/reviews/patient-management.md)
 - [Propuesta: privacidad de datos clínicos](./sdd/proposals/clinical-data-privacy.md)
 - [Spec: integración continua](./sdd/specs/ci.md)
+- [Spec: despliegue gratuito de demo](./sdd/specs/free-demo-deployment.md)
+- [Plan: despliegue gratuito de demo](./sdd/plans/free-demo-deployment.md)
+- [Análisis: despliegue gratuito de demo](./sdd/analysis/free-demo-deployment.md)
+- [Progreso: despliegue gratuito de demo](./sdd/progress/free-demo-deployment.md)
 
 ## testing/
 
@@ -38,3 +42,7 @@
 ## ftd/
 
 - [Idioma español y errores accesibles en formularios](./ftd/spanish-language-accessible-form-errors.md)
+
+## stack/
+
+- [Despliegue de demo gratuito](./stack/deployment.md)

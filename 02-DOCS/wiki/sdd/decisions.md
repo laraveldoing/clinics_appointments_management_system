@@ -63,3 +63,26 @@ topic: sdd
 - **Alcance aprobado:** admin y recepción gestionan pacientes de su clínica; médicos conservan solo
   lectura de nombre en citas asignadas; archivar/restaurar es reversible y bloquea citas activas.
 - **Alcance diferido:** cifrado, permisos, retención y auditoría de datos clínicos.
+
+## 2026-12-29 — Automatizar el despliegue de la demo
+
+- **Contexto:** la demo debe actualizarse cuando se desarrollen nuevas funcionalidades, pero el
+  flujo debe permitir despliegues automáticos sin guardar credenciales de larga duración en el
+  repositorio o en el contexto del asistente.
+- **Decisión:** enlazar Render con GitHub una sola vez y desplegar automáticamente los commits
+  fusionados en `main` cuando los checks de CI pasen. No usar ni almacenar una clave de API del
+  propietario en el repositorio o en el asistente.
+- **Consecuencia:** las ramas y PRs sin fusionar no se despliegan; el propietario debe completar la
+  conexión y los secretos directamente en Render.
+- **Spec:** `specs/free-demo-deployment.md`.
+
+## 2026-12-29 — Migrar durante el arranque en Render Free
+
+- **Contexto:** Render documenta `preDeployCommand` solo para servicios pagos; la demo requiere
+  permanecer en el plan Free.
+- **Decisión:** ejecutar migraciones antes de iniciar el servidor HTTP y mantener el servicio en
+  una sola instancia. El bootstrap sintético será transaccional, idempotente y rechazará bases de
+  datos de aplicación no vacías.
+- **Consecuencia:** cada reinicio verifica las migraciones; solo se permiten cambios de esquema
+  compatibles con la versión anterior para que un rollback de aplicación siga siendo viable.
+- **Spec:** `specs/free-demo-deployment.md`.
