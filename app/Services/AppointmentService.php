@@ -42,17 +42,17 @@ class AppointmentService
         $end = $start->copy()->addMinutes($durationMinutes);
 
         return DB::transaction(function () use ($appointment, $start, $end): Appointment {
+            $this->lockResources(
+                (int) $appointment->clinic_id,
+                (int) $appointment->patient_id,
+                (int) $appointment->user_id,
+            );
             $lockedAppointment = Appointment::query()
                 ->whereKey($appointment->id)
                 ->lockForUpdate()
                 ->firstOrFail();
 
             $this->ensureActive($lockedAppointment);
-            $this->lockResources(
-                (int) $lockedAppointment->clinic_id,
-                (int) $lockedAppointment->patient_id,
-                (int) $lockedAppointment->user_id,
-            );
             $this->assertAvailable(
                 (int) $lockedAppointment->clinic_id,
                 (int) $lockedAppointment->patient_id,

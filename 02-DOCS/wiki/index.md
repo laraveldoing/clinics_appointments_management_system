@@ -20,6 +20,12 @@
 - [Plan: marcar citas como completadas y no asistidas](./sdd/plans/appointment-completion.md)
 - [Análisis: reprogramar y cancelar citas](./sdd/analysis/appointment-lifecycle.md)
 - [Análisis: marcar citas como completadas y no asistidas](./sdd/analysis/appointment-completion.md)
+- [Spec: gestión de pacientes](./sdd/specs/patient-management.md)
+- [Plan: gestión de pacientes](./sdd/plans/patient-management.md)
+- [Análisis: gestión de pacientes](./sdd/analysis/patient-management.md)
+- [Verificación: gestión de pacientes](./sdd/verifications/patient-management-2026-12-23.md)
+- [Revisión: gestión de pacientes](./sdd/reviews/patient-management.md)
+- [Propuesta: privacidad de datos clínicos](./sdd/proposals/clinical-data-privacy.md)
 - [Spec: integración continua](./sdd/specs/ci.md)
 
 ## testing/

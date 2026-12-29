@@ -5,17 +5,17 @@ description: Principios no negociables que deben cumplir todas las fases rsc-sdd
 tags: [laravel, sdd, constitution]
 timestamp: 2026-10-06T22:13:00Z
 topic: sdd
-version: v1.0.0
+version: v1.1.0
 ---
 
 # Clinics Appointments Management System — Constitution
 
-> Version: v1.0.0 · Ratified: 2026-10-06 · Last amended: 2026-10-06
+> Version: v1.1.0 · Ratified: 2026-10-06 · Last amended: 2026-12-23
 > Principios no negociables que deben cumplir todas las fases rsc-sdd. El detalle técnico va en `02-DOCS/wiki/stack/*`; esta ficha formaliza el principio y lo liga a su cercano.
 
 ## 1. Stack canon
 
-1. **Lenguaje y runtime:** PHP 8.2–8.4, ejecutado por el *runtime* Laravel 11/12. El manifiesto (`composer.json`) fija la versión exacta; detalle en `02-DOCS/wiki/stack/php.md`.
+1. **Lenguaje y runtime:** PHP 8.3 mínimo, ejecutado por Laravel 13. El manifiesto (`composer.json`) fija la versión exacta; detalle en `02-DOCS/wiki/stack/php.md`.
 2. **Base de datos:** MySQL 8 (con opción de PostgreSQL si el equipo prefiere). El esquema se gestiona por migraciones; detalle en `02-DOCS/wiki/stack/database.md`.
 3. **Frontend:** Laravel 11/12 + Blade por defecto (o Inertia/Vue según la decisión de arquitectura). Los cambios de framework son una *amendación MAJOR*.
 
@@ -72,3 +72,4 @@ Un cambio se despacha solo cuando se cumplen TODO:
 | Date | Version | Change | Why |
 |------|---------|--------|-----|
 | 2026-10-06 | v1.0.0 | Ratified initial constitution. | Project kickoff. |
+| 2026-12-23 | v1.1.0 | Laravel 13 and PHP 8.3 minimum. | Align the constitution with the real composer manifest. |
