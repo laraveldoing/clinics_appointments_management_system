@@ -15,13 +15,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $inCodespaces = filter_var(getenv('CODESPACES') ?: false, FILTER_VALIDATE_BOOLEAN);
         $onRender = filter_var(getenv('RENDER') ?: false, FILTER_VALIDATE_BOOLEAN);
 
-        if ($inCodespaces) {
-            $middleware->trustProxies(at: '*');
-        } elseif ($onRender) {
+        if ($onRender) {
             $middleware->trustProxies(
                 at: '*',
                 headers: Request::HEADER_X_FORWARDED_PROTO,
             );
+        } elseif ($inCodespaces) {
+            $middleware->trustProxies(at: '*');
         }
     })
     ->withExceptions(function (Exceptions $exceptions): void {

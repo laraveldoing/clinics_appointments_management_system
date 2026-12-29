@@ -55,6 +55,7 @@ jobs:
 
       - name: Verify Render proxy trust
         env:
+          CODESPACES: 'true'
           RENDER: 'true'
         run: php artisan test tests/Feature/RenderProxyTest.php
 

@@ -78,6 +78,11 @@ diff real. La puerta de la spec enlazada a la rama pasó antes de iniciar códig
 - T005 post-review validation: `php artisan test` → 107 passed, 2 skipped; `composer analyse` and
   Pint → PASS; Render proxy integration test → PASS; CI and Render YAML parse/contract checks →
   PASS; Trivy source scan → 0 findings; production image build and PostgreSQL restart smoke → PASS.
+- T005 review round 2: correctness/security lenses reported no significant issues. The tests lens
+  reproduced one should-fix: when both `CODESPACES=true` and `RENDER=true`, Codespaces previously
+  took precedence and restored broad forwarded-header trust. Render now takes precedence and CI
+  explicitly exercises both flags; `CODESPACES=true RENDER=true php artisan test
+  tests/Feature/RenderProxyTest.php`, PHPStan, Pint, and workflow YAML parsing pass.
 - T006: official Render Free, Render regions/Blueprint, Supabase pricing/connection/regions/backups,
   and GitHub protected-branch sources were checked on 2026-12-29 and linked from
   `02-DOCS/wiki/stack/deployment.md`.
