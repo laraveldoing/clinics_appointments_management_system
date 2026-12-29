@@ -53,6 +53,11 @@ jobs:
       - name: Run tests
         run: php artisan test
 
+      - name: Verify Render proxy trust
+        env:
+          RENDER: 'true'
+        run: php artisan test tests/Feature/RenderProxyTest.php
+
       - name: Check formatting
         run: vendor/bin/pint --test
 
@@ -130,3 +135,169 @@ jobs:
 
       - name: Check formatting
         run: vendor/bin/pint --test
+
+  # Also run on main so Render's checksPass gate sees a status for the deployed commit.
+  deployment-smoke:
+    name: deployment-smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+        env:
+          POSTGRES_DB: demo_test
+          POSTGRES_USER: demo
+          POSTGRES_PASSWORD: smoke-test-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -p 5432 -U demo -d demo_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Verify Render deploy gate
+        run: |
+          ruby -ryaml -e '
+            manifest = YAML.safe_load_file("render.yaml")
+            service = manifest.fetch("services").find do |entry|
+              entry["type"] == "web" && entry["name"] == "clinics-appointments-demo"
+            end
+            abort "Render service must deploy main only after checks pass." unless
+              service && service["branch"] == "main" && service["autoDeployTrigger"] == "checksPass"
+          '
+
+      - name: Scan tracked source for secrets
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: secret
+          exit-code: '0'
+          format: json
+          output: ${{ runner.temp }}/trivy-source-secrets.json
+          hide-progress: true
+          version: v0.69.3
+          cache: false
+
+      - name: Reject source secrets
+        env:
+          TRIVY_REPORT: ${{ runner.temp }}/trivy-source-secrets.json
+        run: |
+          jq -e '(.Results | type == "array")' "$TRIVY_REPORT" >/dev/null
+          findings="$(jq '[.Results[]?.Secrets[]?] | length' "$TRIVY_REPORT")"
+          if [ "$findings" -gt 0 ]; then
+            printf 'Trivy found %s potential secret(s) in tracked source; values are withheld from logs.\n' "$findings" >&2
+            exit 1
+          fi
+          printf '%s\n' 'No source secrets found.'
+
+      - name: Build production image
+        run: docker build --pull --tag clinics-demo:ci .
+
+      - name: Scan image for secrets
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
+        with:
+          scan-type: image
+          image-ref: clinics-demo:ci
+          scanners: secret
+          exit-code: '0'
+          format: json
+          output: ${{ runner.temp }}/trivy-secrets.json
+          hide-progress: true
+          version: v0.69.3
+          cache: false
+
+      - name: Reject image secrets
+        env:
+          TRIVY_REPORT: ${{ runner.temp }}/trivy-secrets.json
+        run: |
+          jq -e '(.Results | type == "array")' "$TRIVY_REPORT" >/dev/null
+          findings="$(jq '[.Results[]?.Secrets[]?] | length' "$TRIVY_REPORT")"
+          if [ "$findings" -gt 0 ]; then
+            printf 'Trivy found %s potential secret(s) in the image; values are withheld from logs.\n' "$findings" >&2
+            exit 1
+          fi
+          printf '%s\n' 'No image secrets found.'
+
+      - name: Start app and verify PostgreSQL bootstrap
+        env:
+          APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+          DB_URL: postgresql://demo:smoke-test-password@host.docker.internal:5432/demo_test
+          DB_SSLMODE: disable
+          DEMO_ADMIN_PASSWORD: smoke-test-admin-password
+          POSTGRES_CONTAINER_ID: ${{ job.services.postgres.id }}
+          POSTGRES_PASSWORD: smoke-test-password
+          PORT: '10000'
+          RENDER: 'false'
+        run: |
+          docker run --detach --name clinics-demo-app \
+            --add-host host.docker.internal:host-gateway \
+            --publish "${PORT}:${PORT}" \
+            --env APP_KEY \
+            --env DB_URL \
+            --env DB_SSLMODE \
+            --env DEMO_ADMIN_PASSWORD \
+            --env PORT \
+            --env RENDER \
+            clinics-demo:ci
+
+          wait_for_health() {
+            for attempt in $(seq 1 60); do
+              if curl --fail --silent --output /dev/null "http://127.0.0.1:${PORT}/up"; then
+                return
+              fi
+              if [ "$(docker inspect --format '{{.State.Running}}' clinics-demo-app)" != 'true' ]; then
+                break
+              fi
+              sleep 2
+            done
+
+            docker inspect --format 'Container state: {{.State.Status}} (exit {{.State.ExitCode}})' clinics-demo-app
+            printf '%s\n' 'The app container did not become healthy.' >&2
+            exit 1
+          }
+
+          assert_demo_counts() {
+            counts="$(docker exec --env "PGPASSWORD=${POSTGRES_PASSWORD}" "${POSTGRES_CONTAINER_ID}" \
+              psql --no-psqlrc --quiet --username demo --dbname demo_test \
+              --tuples-only --no-align --field-separator='|' \
+              --command "SELECT (SELECT count(*) FROM clinics WHERE slug = 'public-demo'), (SELECT count(*) FROM users WHERE email = 'admin@clinica.test'), (SELECT count(*) FROM patients), (SELECT count(*) FROM appointments), (SELECT count(*) FROM medical_records), (SELECT count(*) FROM medical_record_attachments);")"
+            if [ "$counts" != '1|1|4|4|0|0' ]; then
+              printf 'Unexpected synthetic demo counts: %s\n' "$counts" >&2
+              exit 1
+            fi
+          }
+
+          wait_for_health
+          assert_demo_counts
+
+          docker restart clinics-demo-app
+          wait_for_health
+          assert_demo_counts
+
+      - name: Require TLS when running on Render
+        env:
+          APP_KEY: 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
+          DB_URL: postgresql://demo:smoke-test-password@127.0.0.1:5432/demo_test
+          DB_SSLMODE: disable
+          PORT: '10000'
+          RENDER: 'true'
+        run: |
+          if output="$(docker run --rm --network none \
+            --env APP_KEY \
+            --env DB_URL \
+            --env DB_SSLMODE \
+            --env PORT \
+            --env RENDER \
+            clinics-demo:ci 2>&1)"; then
+            printf '%s\n' 'Startup unexpectedly accepted DB_SSLMODE=disable on Render.' >&2
+            exit 1
+          fi
+          printf '%s\n' "$output" | grep -Fq 'DB_SSLMODE must be require on Render.'
