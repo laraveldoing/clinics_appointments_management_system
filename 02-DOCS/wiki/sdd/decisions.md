@@ -44,3 +44,22 @@ topic: sdd
 - **Concurrencia:** bloquear los registros del paciente y del médico dentro de una transacción
   serializa nuevas reservas que comparten alguno de esos recursos en PostgreSQL.
 - **Spec:** `specs/appointment-overlaps.md`.
+
+## Propuesta — Gestión de pacientes (pendiente de aprobación)
+
+- Admin y recepción gestionarían los datos de contacto y demográficos de pacientes de su clínica.
+- Los médicos solo verían el nombre del paciente en sus citas asignadas.
+- El resumen médico permanecería fuera del formulario; su acceso y protección se definirían en un
+  flujo separado.
+- Se permitiría archivar y restaurar sin borrar citas; no se archivaría un paciente con citas
+  `scheduled` o `confirmed`.
+- **Estado:** propuesta registrada en `specs/patient-management.md`; no ratificada.
+
+## 2026-12-23 — Aprobar spec de gestión de pacientes
+
+- **Contexto:** el trabajo de gestión de pacientes separa contacto/demografía del expediente clínico.
+- **Decisión:** aprobar la spec `specs/patient-management.md` para pasar a plan y tareas, sin
+  aprobar ni implementar cambios sobre datos clínicos.
+- **Alcance aprobado:** admin y recepción gestionan pacientes de su clínica; médicos conservan solo
+  lectura de nombre en citas asignadas; archivar/restaurar es reversible y bloquea citas activas.
+- **Alcance diferido:** cifrado, permisos, retención y auditoría de datos clínicos.

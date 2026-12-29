@@ -25,6 +25,9 @@
                 @auth
                     <div style="display:flex;align-items:center;gap:1rem;">
                         <span style="font-size:.875rem;color:#475569;">{{ auth()->user()->name }}</span>
+                        @if (in_array(auth()->user()->role, ['admin', 'receptionist'], true))
+                            <a href="{{ route('patients.index') }}" style="font-size:.875rem;color:#1d4ed8;">Pacientes</a>
+                        @endif
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" style="font-size:.875rem;background:none;border:0;color:#dc2626;cursor:pointer;">
