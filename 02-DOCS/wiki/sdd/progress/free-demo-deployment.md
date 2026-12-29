@@ -27,9 +27,9 @@ branch: feat/render-supabase-free-demo
 | T002 | done | Targeted provisioning suite (6 tests/37 assertions), PHPStan, and Pint pass; actual `rsc risk` is tier 1. |
 | T003 | done | Pinned Docker build and PostgreSQL container smoke pass; image reports `USER app`/UID 999, `demo:bootstrap` starts without dev-only Faker, `/up` is healthy, and Render enforces `DB_SSLMODE=require`. |
 | T004 | done | Official Render JSON Schema and static service/secret contract checks pass; CLI semantic validation requires a workspace and is recorded as an owner action. |
-| T005 | in_progress | Local PostgreSQL image smoke verifies bootstrap, expected synthetic counts, `/up`, restart idempotency, and the Render TLS guard; full PHPUnit, proxy, source-secret, and manifest checks pass; GitHub Actions check remains pending. |
+| T005 | done | GitHub Actions `quality`, `e2e`, `php83-compatibility`, and `deployment-smoke` all pass on PR #22; local PostgreSQL image smoke, source/image secret scans, manifest contract, and proxy regression checks also pass. |
 | T006 | done | Added the Spanish operator guide with current Render/Supabase free limits, aligned regions, exact branch checks, secret setup, rollback, and synthetic-data/no-backup warnings. |
-| T007 | pending | |
+| T007 | done | Required local and GitHub checks pass; three-round tier-two panel is recorded with no remaining findings; PR #22 is open; live provider configuration and deployment remain owner actions. |
 
 ## Cola de decisiones
 
@@ -83,6 +83,13 @@ diff real. La puerta de la spec enlazada a la rama pasó antes de iniciar códig
   took precedence and restored broad forwarded-header trust. Render now takes precedence and CI
   explicitly exercises both flags; `CODESPACES=true RENDER=true php artisan test
   tests/Feature/RenderProxyTest.php`, PHPStan, Pint, and workflow YAML parsing pass.
+- T005 review round 3: all three lenses approved the focused proxy-precedence fix; no significant
+  findings remain. The local ledger records three rounds, 21 findings, all resolved.
+- T005 GitHub Actions on PR #22: `quality`, `e2e`, `php83-compatibility`, and `deployment-smoke`
+  all passed. The PR remains open; it was not merged and no provider deployment was triggered.
+- T007: deployment verification is limited to the reviewed container, local PostgreSQL restart
+  smoke, and passing CI. The owner's Render/Supabase setup and live `/up` check remain explicit
+  post-merge actions; GitHub did not grant access to query branch-protection settings.
 - T006: official Render Free, Render regions/Blueprint, Supabase pricing/connection/regions/backups,
   and GitHub protected-branch sources were checked on 2026-12-29 and linked from
   `02-DOCS/wiki/stack/deployment.md`.
