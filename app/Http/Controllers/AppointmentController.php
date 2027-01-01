@@ -10,6 +10,7 @@ use App\Http\Requests\StoreAppointmentRequest;
 use App\Models\Appointment;
 use App\Models\Patient;
 use App\Models\User;
+use App\Services\AppointmentScheduleService;
 use App\Services\AppointmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,31 @@ use Illuminate\View\View;
 
 class AppointmentController extends Controller
 {
+    /**
+     * Muestra la agenda operativa de la clínica.
+     */
+    public function schedule(
+        Request $request,
+        AppointmentScheduleService $scheduleService,
+    ): View {
+        Gate::authorize('viewAny', Appointment::class);
+
+        $data = $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d'],
+            'view' => ['nullable', 'in:day,week'],
+            'doctor_id' => ['nullable', 'integer'],
+        ]);
+
+        $schedule = $scheduleService->build(
+            $request->user(),
+            isset($data['date']) ? (string) $data['date'] : null,
+            isset($data['view']) ? (string) $data['view'] : 'day',
+            isset($data['doctor_id']) ? (int) $data['doctor_id'] : null,
+        );
+
+        return view('appointments.schedule', $schedule);
+    }
+
     /**
      * Lista las citas de la clínica del usuario autenticado.
      */
