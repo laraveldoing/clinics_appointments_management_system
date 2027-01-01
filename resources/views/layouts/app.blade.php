@@ -28,6 +28,7 @@
                         @if (in_array(auth()->user()->role, ['admin', 'receptionist'], true))
                             <a href="{{ route('patients.index') }}" style="font-size:.875rem;color:#1d4ed8;">Pacientes</a>
                         @endif
+                        <a href="{{ route('appointments.schedule') }}" style="font-size:.875rem;color:#1d4ed8;">Agenda</a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" style="font-size:.875rem;background:none;border:0;color:#dc2626;cursor:pointer;">
